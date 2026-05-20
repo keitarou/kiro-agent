@@ -1,0 +1,553 @@
+/**
+ * UI styles - panels, buttons, health/mana/XP bars, inventory, dialogs.
+ */
+
+/* ========================================
+   Buttons
+   ======================================== */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border: 2px solid var(--color-panel-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-medium);
+    color: var(--color-text-primary);
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    pointer-events: auto;
+    min-height: 44px;
+    min-width: 44px;
+}
+
+.btn:active {
+    transform: scale(0.95);
+    background: var(--color-bg-light);
+}
+
+.btn--primary {
+    background: var(--color-accent-purple);
+    border-color: #aa66ee;
+    color: #ffffff;
+}
+
+.btn--primary:active {
+    background: #6633aa;
+}
+
+.btn--danger {
+    background: var(--color-accent-red);
+    border-color: #ff6677;
+    color: #ffffff;
+}
+
+.btn--gold {
+    background: linear-gradient(180deg, #ffcc44, #cc8800);
+    border-color: #ffdd66;
+    color: #2a1800;
+}
+
+.btn--small {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 12px;
+    min-height: 32px;
+    min-width: 32px;
+}
+
+.btn--large {
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-size: 18px;
+    min-height: 54px;
+}
+
+.btn--full {
+    width: 100%;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+    transform: none;
+}
+
+/* ========================================
+   Panels
+   ======================================== */
+
+.panel {
+    background: var(--color-panel-bg);
+    border: 1px solid var(--color-panel-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: var(--spacing-lg);
+    pointer-events: auto;
+}
+
+.panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--color-panel-border);
+    margin-bottom: var(--spacing-md);
+}
+
+.panel__title {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--color-text-highlight);
+}
+
+.panel__close {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-round);
+    border: 1px solid var(--color-panel-border);
+    background: var(--color-bg-dark);
+    color: var(--color-text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.panel__body {
+    overflow-y: auto;
+    max-height: 60vh;
+}
+
+/* ========================================
+   HUD (Heads-Up Display)
+   ======================================== */
+
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: var(--spacing-sm) var(--spacing-md);
+    pointer-events: none;
+    z-index: 20;
+}
+
+.hud-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+}
+
+.hud-bars {
+    flex: 1;
+    max-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.hud-info {
+    text-align: right;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+/* ========================================
+   Status Bars (HP, MP, XP)
+   ======================================== */
+
+.bar {
+    position: relative;
+    height: 16px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--color-bg-dark);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bar__fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    border-radius: var(--radius-sm);
+    transition: width var(--transition-normal);
+}
+
+.bar__text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 10px;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    white-space: nowrap;
+}
+
+.bar--hp .bar__fill {
+    background: linear-gradient(180deg, #ee3344, #aa1122);
+}
+
+.bar--mp .bar__fill {
+    background: linear-gradient(180deg, #3366ee, #1133aa);
+}
+
+.bar--xp .bar__fill {
+    background: linear-gradient(180deg, #44bb33, #228811);
+}
+
+.bar--xp {
+    height: 10px;
+}
+
+.bar--boss {
+    height: 20px;
+    border: 2px solid var(--color-accent-red);
+}
+
+.bar--boss .bar__fill {
+    background: linear-gradient(180deg, #ff2233, #880011);
+}
+
+/* ========================================
+   Level/Floor Indicator
+   ======================================== */
+
+.floor-indicator {
+    position: absolute;
+    top: var(--spacing-sm);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: var(--spacing-xs) var(--spacing-md);
+    background: var(--color-panel-bg);
+    border: 1px solid var(--color-panel-border);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    pointer-events: none;
+}
+
+/* ========================================
+   Inventory Panel
+   ======================================== */
+
+.inventory {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--color-panel-bg);
+    border-top: 1px solid var(--color-panel-border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: var(--spacing-md);
+    max-height: 50vh;
+    overflow-y: auto;
+    pointer-events: auto;
+    transform: translateY(100%);
+    transition: transform var(--transition-normal);
+}
+
+.inventory.open {
+    transform: translateY(0);
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+}
+
+.inventory-slot {
+    position: relative;
+    aspect-ratio: 1;
+    background: var(--color-bg-dark);
+    border: 1px solid var(--color-panel-border);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.inventory-slot.empty {
+    opacity: 0.5;
+}
+
+.inventory-slot.selected {
+    border-color: var(--color-text-highlight);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.inventory-slot .rarity-border {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
+    border: 2px solid transparent;
+}
+
+.inventory-slot[data-rarity="uncommon"] .rarity-border {
+    border-color: var(--color-rarity-uncommon);
+}
+
+.inventory-slot[data-rarity="rare"] .rarity-border {
+    border-color: var(--color-rarity-rare);
+}
+
+.inventory-slot[data-rarity="epic"] .rarity-border {
+    border-color: var(--color-rarity-epic);
+}
+
+.inventory-slot[data-rarity="legendary"] .rarity-border {
+    border-color: var(--color-rarity-legendary);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+/* ========================================
+   Dialog / Modal
+   ======================================== */
+
+.dialog-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    pointer-events: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-normal), visibility var(--transition-normal);
+}
+
+.dialog-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.dialog {
+    background: var(--color-panel-bg);
+    border: 2px solid var(--color-panel-border);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    max-width: 320px;
+    width: 90%;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+}
+
+.dialog__title {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--color-text-highlight);
+    margin-bottom: var(--spacing-md);
+}
+
+.dialog__text {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-lg);
+    line-height: 1.6;
+}
+
+.dialog__actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    justify-content: center;
+}
+
+/* ========================================
+   Tooltip
+   ======================================== */
+
+.tooltip {
+    position: absolute;
+    background: var(--color-panel-bg);
+    border: 1px solid var(--color-panel-border);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: 12px;
+    color: var(--color-text-primary);
+    max-width: 220px;
+    z-index: 200;
+    pointer-events: none;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.tooltip__name {
+    font-weight: bold;
+    margin-bottom: var(--spacing-xs);
+}
+
+.tooltip__desc {
+    color: var(--color-text-secondary);
+    line-height: 1.4;
+}
+
+.tooltip__stats {
+    margin-top: var(--spacing-xs);
+    border-top: 1px solid var(--color-panel-border);
+    padding-top: var(--spacing-xs);
+    font-size: 11px;
+}
+
+/* ========================================
+   Title Screen UI
+   ======================================== */
+
+.title-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    pointer-events: auto;
+}
+
+.title-screen__logo {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 0 0 20px var(--color-accent-purple);
+}
+
+.title-screen__subtitle {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}
+
+.title-screen__menu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-xl);
+    width: 200px;
+}
+
+/* ========================================
+   Combo Counter
+   ======================================== */
+
+.combo-counter {
+    position: absolute;
+    top: 50%;
+    right: var(--spacing-lg);
+    transform: translateY(-50%);
+    text-align: right;
+    pointer-events: none;
+}
+
+.combo-counter__number {
+    font-size: 36px;
+    font-weight: bold;
+    color: var(--color-text-highlight);
+    text-shadow: 0 0 10px rgba(255, 204, 68, 0.8);
+    line-height: 1;
+}
+
+.combo-counter__label {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+}
+
+/* ========================================
+   Settings Panel
+   ======================================== */
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-sm) 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.settings-row__label {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.settings-row__control {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+/* Range slider */
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100px;
+    height: 6px;
+    background: var(--color-bg-dark);
+    border-radius: 3px;
+    outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--color-accent-purple);
+    border-radius: var(--radius-round);
+    border: 2px solid #aa66ee;
+    cursor: pointer;
+}
+
+/* ========================================
+   Notification Toast
+   ======================================== */
+
+.toast-container {
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+    pointer-events: none;
+    z-index: 150;
+}
+
+.toast {
+    background: var(--color-panel-bg);
+    border: 1px solid var(--color-panel-border);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-size: 13px;
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-md);
+    animation: slideDown 0.3s ease, fadeOut 0.5s ease 2s forwards;
+}
+
+.toast--success {
+    border-color: var(--color-accent-green);
+}
+
+.toast--warning {
+    border-color: var(--color-text-highlight);
+}
+
+.toast--error {
+    border-color: var(--color-accent-red);
+}

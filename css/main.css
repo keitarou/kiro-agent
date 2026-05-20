@@ -1,0 +1,201 @@
+/**
+ * Main styles - base reset, canvas sizing, color variables, font definitions.
+ * Dark fantasy palette with Japanese system font support.
+ */
+
+:root {
+    /* Dark fantasy color palette */
+    --color-bg-darkest: #0a0a1a;
+    --color-bg-dark: #1a1a2e;
+    --color-bg-medium: #2a2a4e;
+    --color-bg-light: #3a3a5e;
+
+    /* UI panel colors */
+    --color-panel-bg: rgba(20, 15, 40, 0.92);
+    --color-panel-border: #4a3a7a;
+    --color-panel-header: #2a1a4e;
+
+    /* Text colors */
+    --color-text-primary: #e8e0f0;
+    --color-text-secondary: #a89cc8;
+    --color-text-muted: #7a6e9a;
+    --color-text-highlight: #ffcc44;
+
+    /* Accent colors */
+    --color-accent-purple: #8844cc;
+    --color-accent-blue: #4488ff;
+    --color-accent-cyan: #44ccdd;
+    --color-accent-gold: #ffcc44;
+    --color-accent-red: #ff4455;
+    --color-accent-green: #44dd66;
+
+    /* Element colors for gems */
+    --color-fire: #ff4422;
+    --color-water: #2288ff;
+    --color-earth: #88aa22;
+    --color-light: #ffdd44;
+    --color-dark: #aa44ff;
+    --color-ice: #66ddff;
+
+    /* Rarity colors */
+    --color-rarity-common: #aaaaaa;
+    --color-rarity-uncommon: #44cc66;
+    --color-rarity-rare: #4488ff;
+    --color-rarity-epic: #aa44ff;
+    --color-rarity-legendary: #ffaa22;
+
+    /* Bar colors */
+    --color-hp: #cc2233;
+    --color-hp-bg: #441122;
+    --color-mp: #2244cc;
+    --color-mp-bg: #112244;
+    --color-xp: #44aa22;
+    --color-xp-bg: #224411;
+
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+    --spacing-xl: 24px;
+
+    /* Border radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-round: 50%;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.7);
+    --shadow-glow-purple: 0 0 10px rgba(136, 68, 204, 0.5);
+    --shadow-glow-gold: 0 0 10px rgba(255, 204, 68, 0.5);
+
+    /* Font stacks - Japanese system fonts first */
+    --font-primary: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Meiryo', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+    --font-mono: 'SFMono-Regular', 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+}
+
+/* Base reset */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--color-bg-darkest);
+    color: var(--color-text-primary);
+    font-family: var(--font-primary);
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Prevent text selection during gameplay */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    /* Prevent pull-to-refresh and overscroll */
+    overscroll-behavior: none;
+}
+
+/* Canvas element - fills entire viewport */
+#game-canvas {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* UI overlay container - positioned above canvas */
+#ui-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Elements inside overlay that need interaction */
+#ui-overlay .interactive {
+    pointer-events: auto;
+}
+
+/* Screen containers */
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* Loading screen */
+#loading-screen {
+    background: var(--color-bg-darkest);
+    z-index: 1000;
+}
+
+#loading-screen .loading-text {
+    color: var(--color-text-secondary);
+    font-size: 18px;
+    animation: pulse 1.5s infinite;
+}
+
+/* Hide scrollbar */
+::-webkit-scrollbar {
+    display: none;
+}
+
+/* Utility classes */
+.hidden {
+    display: none !important;
+}
+
+.invisible {
+    visibility: hidden;
+}
+
+.no-pointer {
+    pointer-events: none;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-gold {
+    color: var(--color-text-highlight);
+}
+
+.text-red {
+    color: var(--color-accent-red);
+}
+
+.text-green {
+    color: var(--color-accent-green);
+}

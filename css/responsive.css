@@ -1,0 +1,417 @@
+/**
+ * Responsive styles - media queries for mobile portrait (primary),
+ * landscape mobile, tablet, and desktop layouts.
+ * Ensures 6x6 puzzle grid fits on small screens.
+ */
+
+/* ========================================
+   Base: Mobile Portrait (< 480px)
+   Primary target - optimized first
+   ======================================== */
+
+/* Puzzle grid sizing for small screens */
+.puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 2px;
+    width: calc(100vw - 32px);
+    max-width: 360px;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    touch-action: none;
+}
+
+.puzzle-cell {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+}
+
+/* Compact HUD for small screens */
+.hud-bars {
+    max-width: 140px;
+}
+
+.bar {
+    height: 14px;
+}
+
+.bar__text {
+    font-size: 9px;
+}
+
+/* Compact buttons */
+.btn {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+/* Dialog sizing */
+.dialog {
+    max-width: 280px;
+    padding: var(--spacing-md);
+}
+
+/* Inventory grid for small screens */
+.inventory-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+}
+
+/* Bottom action bar */
+.action-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    padding: var(--spacing-sm) var(--spacing-md);
+    padding-bottom: max(var(--spacing-sm), env(safe-area-inset-bottom));
+    background: var(--color-panel-bg);
+    border-top: 1px solid var(--color-panel-border);
+    pointer-events: auto;
+    z-index: 30;
+}
+
+.action-bar__btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: var(--spacing-xs);
+    color: var(--color-text-secondary);
+    font-size: 10px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.action-bar__btn.active {
+    color: var(--color-text-highlight);
+}
+
+/* Safe area insets for notched devices */
+#ui-overlay {
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+/* ========================================
+   Small phones (< 360px width)
+   ======================================== */
+
+@media screen and (max-width: 359px) {
+    .puzzle-grid {
+        width: calc(100vw - 16px);
+        gap: 1px;
+    }
+
+    .hud-bars {
+        max-width: 110px;
+    }
+
+    .bar {
+        height: 12px;
+    }
+
+    .bar__text {
+        font-size: 8px;
+    }
+
+    .btn--large {
+        padding: 8px 16px;
+        font-size: 15px;
+    }
+
+    .dialog {
+        max-width: 260px;
+        padding: var(--spacing-sm);
+    }
+
+    .dialog__title {
+        font-size: 16px;
+    }
+
+    .inventory-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .combo-counter__number {
+        font-size: 28px;
+    }
+
+    .floor-indicator {
+        font-size: 11px;
+    }
+}
+
+/* ========================================
+   Landscape Mobile (height < 500px, width > height)
+   ======================================== */
+
+@media screen and (max-height: 500px) and (orientation: landscape) {
+    .puzzle-grid {
+        width: auto;
+        height: calc(100vh - 80px);
+        max-width: none;
+        aspect-ratio: 1;
+        margin: 0;
+    }
+
+    #hud {
+        padding: var(--spacing-xs) var(--spacing-sm);
+    }
+
+    .hud-top {
+        flex-direction: row;
+    }
+
+    .hud-bars {
+        max-width: 150px;
+    }
+
+    .bar {
+        height: 12px;
+    }
+
+    .action-bar {
+        position: absolute;
+        bottom: auto;
+        top: 0;
+        right: 0;
+        left: auto;
+        width: auto;
+        flex-direction: column;
+        padding: var(--spacing-sm);
+        border-top: none;
+        border-left: 1px solid var(--color-panel-border);
+        height: 100%;
+        justify-content: center;
+    }
+
+    .inventory {
+        max-height: 100vh;
+        left: auto;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 50vw;
+        max-width: 300px;
+        border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+        border-top: none;
+        border-left: 1px solid var(--color-panel-border);
+        transform: translateX(100%);
+    }
+
+    .inventory.open {
+        transform: translateX(0);
+    }
+
+    .combo-counter {
+        top: auto;
+        bottom: var(--spacing-lg);
+        right: var(--spacing-lg);
+        transform: none;
+    }
+}
+
+/* ========================================
+   Tablet Portrait (480px - 768px)
+   ======================================== */
+
+@media screen and (min-width: 480px) and (max-width: 768px) {
+    .puzzle-grid {
+        max-width: 400px;
+        gap: 3px;
+    }
+
+    .hud-bars {
+        max-width: 180px;
+    }
+
+    .bar {
+        height: 18px;
+    }
+
+    .bar__text {
+        font-size: 11px;
+    }
+
+    .dialog {
+        max-width: 360px;
+    }
+
+    .inventory-grid {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+
+    .combo-counter__number {
+        font-size: 42px;
+    }
+}
+
+/* ========================================
+   Tablet Landscape / Small Desktop (768px - 1024px)
+   ======================================== */
+
+@media screen and (min-width: 768px) {
+    .puzzle-grid {
+        max-width: 440px;
+        gap: 4px;
+    }
+
+    .hud-bars {
+        max-width: 220px;
+    }
+
+    .bar {
+        height: 20px;
+    }
+
+    .bar__text {
+        font-size: 12px;
+    }
+
+    .dialog {
+        max-width: 400px;
+        padding: var(--spacing-xl);
+    }
+
+    .dialog__title {
+        font-size: 20px;
+    }
+
+    .inventory {
+        max-width: 400px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100%);
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .inventory.open {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .inventory-grid {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+    }
+
+    .btn--large {
+        padding: 12px 28px;
+        font-size: 18px;
+    }
+
+    .title-screen__logo {
+        font-size: 36px;
+    }
+
+    .combo-counter__number {
+        font-size: 48px;
+    }
+
+    .toast {
+        font-size: 14px;
+    }
+}
+
+/* ========================================
+   Desktop (> 1024px)
+   ======================================== */
+
+@media screen and (min-width: 1024px) {
+    .puzzle-grid {
+        max-width: 480px;
+    }
+
+    .hud-bars {
+        max-width: 250px;
+    }
+
+    .title-screen__logo {
+        font-size: 42px;
+    }
+
+    .title-screen__menu {
+        width: 240px;
+    }
+
+    .inventory-grid {
+        grid-template-columns: repeat(8, 1fr);
+    }
+
+    /* Show keyboard shortcut hints on desktop */
+    .keyboard-hint {
+        display: inline-block;
+        padding: 2px 6px;
+        background: var(--color-bg-dark);
+        border: 1px solid var(--color-panel-border);
+        border-radius: 3px;
+        font-size: 10px;
+        font-family: var(--font-mono);
+        color: var(--color-text-muted);
+        margin-left: 4px;
+    }
+}
+
+/* Hide keyboard hints on touch devices */
+@media (hover: none) and (pointer: coarse) {
+    .keyboard-hint {
+        display: none;
+    }
+}
+
+/* ========================================
+   Reduced motion preference
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ========================================
+   Dark mode adjustments (forced)
+   ======================================== */
+
+@media (prefers-color-scheme: light) {
+    /* Game always uses dark theme - no changes needed */
+}
+
+/* ========================================
+   High contrast mode
+   ======================================== */
+
+@media (prefers-contrast: high) {
+    :root {
+        --color-panel-border: #8866cc;
+        --color-text-primary: #ffffff;
+        --color-text-secondary: #cccccc;
+    }
+
+    .bar {
+        border: 2px solid #ffffff;
+    }
+
+    .btn {
+        border-width: 3px;
+    }
+}

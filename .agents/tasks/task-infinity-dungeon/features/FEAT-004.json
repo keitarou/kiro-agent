@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Complete UI system - all game screens, HUD, dialogs, minimap, tooltips. This creates the full user interface layer that ties all game systems together into a playable experience with Japanese language throughout.",
+  "status": "pending",
+  "steps": [
+    "Create js/ui/screens.js with all game screens: TitleScreen (game logo drawn on canvas, 'タップして開始' prompt, pulsing animation), HubScreen (town with upgrade shops as buttons, character select, dungeon enter button), DungeonScreen (room-based exploration view with mini-map), CombatScreen (enemy display top, puzzle grid bottom, HUD overlay), ShopScreen (item grid with prices, buy/sell buttons), RestScreen (heal confirmation, current HP display), GameOverScreen (stats summary, gold earned, 'もう一度' retry button), VictoryScreen (floor cleared celebration, loot summary). Each screen has enter/exit animations using the transition system.",
+    "Create js/ui/hud.js with heads-up display: Top bar: floor number, gold count, mini-map toggle button. Character info: HP bar (green->yellow->red), MP bar (blue), XP bar (purple), level display. Combat HUD: combo counter (large animated number), damage numbers (float up and fade), enemy HP bars above enemies, turn indicator, element effectiveness indicator (shows 'effective!'/'resist' in Japanese). Dungeon HUD: room name, exploration progress.",
+    "Create js/ui/dialogs.js with dialog/modal system: DialogManager class for stacking dialogs. Dialog types: Confirm (yes/no), Alert (ok), LootDrop (item display with rarity glow and equip/discard buttons), LevelUp (stat allocation interface with +/- buttons), SkillUnlock (skill tree visualization), Achievement (slide-in notification that auto-dismisses), Inventory (grid of items with tap to inspect), Equipment (paper doll style with slot highlights), Settings (volume sliders, language, reset save confirm).",
+    "Create js/ui/minimap.js with dungeon mini-map: MiniMap class rendering explored dungeon layout. Room icons by type (skull for monster, chest for treasure, coin for shop, heart for rest, star for boss, stairs icon). Current room highlighted. Unexplored rooms shown as '?' if adjacent to explored. Tap room on minimap to auto-navigate. Expandable fullscreen map view. Smooth pan/zoom on larger maps.",
+    "Create js/ui/tooltips.js with tooltip system: TooltipManager showing info on long-press/hover. Item tooltips: name (colored by rarity), stats, comparison arrows (green up / red down vs equipped), set bonus info, flavor text. Skill tooltips: name, MP cost, description, next level preview. Enemy tooltips: name, element, HP. All text in Japanese with appropriate formatting."
+  ],
+  "acceptance_criteria": [
+    "Title screen shows with Japanese text and tap-to-start prompt",
+    "Hub screen displays upgrade options and dungeon entry",
+    "Combat screen shows enemy at top, puzzle grid at bottom, HP/MP bars",
+    "HUD displays all relevant information (floor, gold, HP, MP, XP, combo)",
+    "Damage numbers float up from enemies when hit",
+    "Combo counter animates prominently during chains",
+    "Dialogs stack correctly and can be dismissed",
+    "Loot popup shows item with rarity-appropriate styling",
+    "Level up dialog allows stat point allocation",
+    "Mini-map correctly shows dungeon layout with room type icons",
+    "Tooltips appear on long-press/hover with correct information",
+    "All UI text is in Japanese",
+    "UI is touch-friendly with appropriately sized tap targets (min 44px)"
+  ],
+  "verification": [
+    "Run: find /projects/sandbox/kiro-agent/js/ui -name '*.js' -exec node -c {} \\; to verify all UI JS files have valid syntax",
+    "Run: wc -l /projects/sandbox/kiro-agent/js/ui/*.js to confirm substantial UI implementation (~2000+ lines total)",
+    "Run: grep -c '日本\\|ダンジョン\\|攻撃\\|防御\\|レベル' /projects/sandbox/kiro-agent/js/ui/screens.js to confirm Japanese text is present"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

@@ -1,0 +1,7 @@
+{
+  "task_id": "task-infinity-dungeon",
+  "task_description": "Create Infinity Dungeon - a complete HTML5 roguelike puzzle RPG game (~10,000 lines). Match-3 combat, procedural dungeons, character progression, equipment, skills, and meta-progression. Japanese UI, mobile-friendly for train commuters, single-hand play.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005"],
+  "blocked_reason": null
+}

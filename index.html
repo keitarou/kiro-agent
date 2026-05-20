@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0a0a1a">
+    <meta name="description" content="無限ダンジョン - パズルRPG">
+    <title>無限ダンジョン - Infinity Dungeon</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/ui.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+
+    <style>
+        /* Inline critical styles to prevent FOUC */
+        html, body { background: #0a0a1a; }
+    </style>
+</head>
+<body>
+    <!-- Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- UI Overlay (DOM-based UI on top of canvas) -->
+    <div id="ui-overlay">
+        <!-- HUD -->
+        <div id="hud" class="hidden">
+            <div class="hud-top">
+                <div class="hud-bars">
+                    <div class="bar bar--hp">
+                        <div class="bar__fill" style="width: 100%"></div>
+                        <span class="bar__text">HP</span>
+                    </div>
+                    <div class="bar bar--mp">
+                        <div class="bar__fill" style="width: 100%"></div>
+                        <span class="bar__text">MP</span>
+                    </div>
+                    <div class="bar bar--xp">
+                        <div class="bar__fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="hud-info">
+                    <div class="floor-indicator">B1F</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Combo Counter -->
+        <div class="combo-counter hidden">
+            <div class="combo-counter__number">0</div>
+            <div class="combo-counter__label">COMBO</div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toast-container"></div>
+
+        <!-- Dialog Overlay -->
+        <div class="dialog-overlay" id="dialog-overlay">
+            <div class="dialog">
+                <div class="dialog__title"></div>
+                <div class="dialog__text"></div>
+                <div class="dialog__actions"></div>
+            </div>
+        </div>
+
+        <!-- Inventory Panel -->
+        <div class="inventory" id="inventory-panel">
+            <div class="panel__header">
+                <span class="panel__title">インベントリ</span>
+                <button class="panel__close interactive" id="inventory-close">&times;</button>
+            </div>
+            <div class="inventory-grid" id="inventory-grid"></div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar hidden" id="action-bar">
+            <button class="action-bar__btn interactive" data-action="inventory">
+                <span>袋</span>
+                <span>持ち物</span>
+            </button>
+            <button class="action-bar__btn interactive" data-action="skills">
+                <span>技</span>
+                <span>スキル</span>
+            </button>
+            <button class="action-bar__btn interactive" data-action="status">
+                <span>人</span>
+                <span>状態</span>
+            </button>
+            <button class="action-bar__btn interactive" data-action="settings">
+                <span>歯</span>
+                <span>設定</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts loaded in dependency order -->
+    <!-- Utils (no dependencies) -->
+    <script src="js/utils/math.js"></script>
+    <script src="js/utils/random.js"></script>
+    <script src="js/utils/storage.js"></script>
+    <script src="js/utils/helpers.js"></script>
+
+    <!-- Engine (depends on utils) -->
+    <script src="js/engine/renderer.js"></script>
+    <script src="js/engine/input.js"></script>
+    <script src="js/engine/audio.js"></script>
+    <script src="js/engine/particles.js"></script>
+    <script src="js/engine/transitions.js"></script>
+
+    <!-- Main entry point (depends on everything above) -->
+    <script src="js/main.js"></script>
+</body>
+</html>

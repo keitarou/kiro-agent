@@ -1,0 +1,42 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Dungeon exploration, procedural generation, character/equipment/skill systems, and all game data. This feature creates the dungeon crawler layer that wraps around the puzzle combat, plus the RPG progression systems.",
+  "status": "pending",
+  "steps": [
+    "Create js/game/dungeon.js with procedural dungeon generation: DungeonGenerator class using BSP (Binary Space Partitioning) algorithm. Each floor is a grid of rooms connected by corridors. Room types: Monster (combat encounter), Treasure (free loot), Trap (take damage or disarm puzzle), Shop (buy items with gold), Rest (heal partial HP), Stairs (proceed to next floor). Floor difficulty scales with depth. Dungeon themes change every 5 floors: Floors 1-5 Cave, 6-10 Forest, 11-15 Castle, 16-20 Volcano, 21+ Abyss. Mini-map data generation. Player movement between rooms (tap adjacent room to move). Room reveal on enter (fog of war).",
+    "Create js/game/state.js with game state management: GameState class as central state store. States: TITLE, HUB, DUNGEON_EXPLORE, COMBAT, SHOP, REST, INVENTORY, GAME_OVER, VICTORY. State transitions with proper enter/exit hooks. Run state (current floor, rooms explored, items found). Persistent state (gold, unlocks, achievements). Auto-save on state transitions.",
+    "Create js/game/loot.js with loot generation system: LootTable class with weighted drops. Rarity system: Common (60%), Uncommon (25%), Rare (10%), Epic (4%), Legendary (1%). Loot quality scales with floor depth. Gold drops scale with floor. Treasure room guaranteed rare+. Boss drops guaranteed epic+. Loot popup animation with rarity-colored glow.",
+    "Create js/systems/character.js with character/class system: Character class with base stats (HP, ATK, DEF, SPD, MP). 4 classes: Warrior (high HP/ATK, skill: Shield Bash - stun enemy 1 turn), Mage (high MP/magic damage, skill: Meteor - damage all enemies), Rogue (high SPD/crit chance, skill: Assassinate - 3x damage to one enemy), Healer (balanced, skill: Heal - restore 30% HP). Level up system: gain XP from combat, level up increases all stats with class-specific growth rates. Stat allocation: 3 points per level to distribute.",
+    "Create js/systems/equipment.js with equipment system: Equipment class with slots (Weapon, Armor, Accessory1, Accessory2). Equipment stats: ATK, DEF, HP, MP, CritRate, CritDmg, element affinity. Random stat rolls within ranges per rarity tier. Set bonuses: Forest Set (3pc: +30% Earth damage), Dragon Set (3pc: +20% all stats), Shadow Set (3pc: lifesteal 10%). Equipment comparison tooltip. Equip/unequip with stat recalculation.",
+    "Create js/systems/skills.js with skill tree system: SkillTree class with 3 branches per class (Offense, Defense, Utility). Each branch has 5 nodes. Passive skills (always active): +ATK%, +DEF%, +crit, +element damage. Active skills (cost MP in combat): class-specific specials. Skill points earned on level up (1 per level). Skill unlock requirements (previous skill in branch).",
+    "Create js/systems/inventory.js with inventory management: Inventory class with 20 item slots. Item types: Equipment, Consumable (potions, scrolls, food), Material (for future crafting). Sorting by type, rarity, name. Consumable use: HP Potion (heal 30%), MP Potion (restore 50% MP), Scroll of Fire (deal fire damage to all), Food (heal over time in dungeon). Stack limit of 5 for consumables.",
+    "Create js/systems/progression.js with meta-progression: Progression class tracking permanent unlocks. Hub town upgrades: Blacksmith (better equipment drops, 5 levels), Potion Shop (start with potions, 5 levels), Training Ground (stat bonuses, 5 levels), Library (skill point bonus, 3 levels). Character unlocks: start with Warrior, unlock Mage at floor 5, Rogue at floor 10, Healer at floor 15. Gold persistence between runs. Highest floor record.",
+    "Create js/systems/achievements.js with achievement system: Achievement class tracking player milestones. Categories: Combat (first kill, 100 kills, etc), Exploration (reach floor 5/10/15/20/25), Collection (find 10 epics, complete a set), Mastery (level 20, all skills in a branch). Each achievement grants a reward (gold, items, permanent stat bonus). Achievement popup notification on unlock.",
+    "Create js/data/items.js with complete item database: weapons (swords, staves, daggers, maces - 5+ per type across rarities), armor (robes, leather, plate - 5+ per type), accessories (rings, amulets - 10+), consumables (5 potion types, 3 scroll types, 3 food types). All names in Japanese.",
+    "Create js/data/skills-data.js with skill tree data: all 4 class skill trees (3 branches x 5 nodes = 15 skills per class = 60 total skills). Each skill has: name (Japanese), description, type (passive/active), effect values, MP cost (if active), icon description.",
+    "Create js/data/dungeons.js with dungeon theme data: 5 themes with room descriptions, color palettes, ambient sound parameters, monster pool references, trap types, shop inventories per theme. Floor generation parameters (room count range, corridor complexity, special room probability).",
+    "Create js/data/achievements-data.js with all achievement definitions: at least 30 achievements across all categories with names (Japanese), descriptions, conditions, and rewards."
+  ],
+  "acceptance_criteria": [
+    "Procedural dungeon generates valid connected floor maps with correct room types",
+    "Player can navigate between rooms on the dungeon map",
+    "Mini-map shows explored/unexplored rooms",
+    "Character classes have distinct stats and growth rates",
+    "Equipment can be equipped/unequipped with stat changes reflected",
+    "Skill tree can be navigated and skills unlocked with skill points",
+    "Inventory holds items, consumables can be used, equipment can be equipped from inventory",
+    "Loot drops with correct rarity distribution",
+    "Meta-progression saves between runs (gold, unlocks persist)",
+    "Achievements trigger on correct conditions and show notification",
+    "All data files contain complete game content in Japanese"
+  ],
+  "verification": [
+    "Run: find /projects/sandbox/kiro-agent/js -name '*.js' -exec node -c {} \\; to verify all JS files have valid syntax",
+    "Run: wc -l /projects/sandbox/kiro-agent/js/game/dungeon.js /projects/sandbox/kiro-agent/js/game/state.js /projects/sandbox/kiro-agent/js/game/loot.js to confirm dungeon system implementation",
+    "Run: wc -l /projects/sandbox/kiro-agent/js/systems/*.js to confirm all 6 system files are substantial (~2500+ lines total)",
+    "Run: wc -l /projects/sandbox/kiro-agent/js/data/*.js to confirm all data files are substantial (~1500+ lines total)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

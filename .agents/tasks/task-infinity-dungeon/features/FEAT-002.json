@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Match-3 puzzle combat system - the core gameplay loop. Implements the 6x6 gem grid, gem swapping with touch/mouse, match detection (3+, L-shapes, T-shapes), cascade/chain combos, elemental damage calculation, enemy AI, and the combat flow (player match -> damage -> enemy turn -> repeat).",
+  "status": "pending",
+  "steps": [
+    "Create js/game/puzzle.js with the 6x6 match-3 grid system: Grid class with gem types (Fire=red, Water=blue, Earth=green, Lightning=yellow, Light=white, Dark=purple). Gem swapping with animation (smooth slide to new position). Match detection algorithm that finds all horizontal and vertical matches of 3+. Also detect L-shapes and T-shapes for special gems. Gravity system to drop gems after matches are removed. New gem spawning from top. Cascade detection (new matches formed after gravity). Combo counter that tracks chain length. Input integration: tap first gem to select (highlight), tap adjacent gem to swap, invalid swap bounces back. Touch drag also supported for swaps.",
+    "Create js/game/combat.js with the combat state machine: CombatManager class. States: PLAYER_TURN (puzzle active), RESOLVING (matches animating), ENEMY_TURN (enemy attacks), VICTORY, DEFEAT. Damage calculation: base damage per gem matched * combo multiplier (1.5x per chain) * elemental advantage (2x strong, 0.5x weak). Element wheel: Fire>Earth>Lightning>Water>Fire, Light<>Dark. Special matches: 4-match creates a bomb gem (explodes 3x3 area), 5-match creates a rainbow gem (clears all of one color), L/T-match creates a cross gem (clears row+column). Player HP and MP bars. MP gained from matches, spent on skills. Combat rewards: XP, gold, item drops.",
+    "Create js/game/enemy.js with enemy system: Enemy class with stats (HP, ATK, DEF, element, speed). Enemy attack patterns: basic attack, heavy attack (telegraphed 1 turn ahead with warning icon), elemental attack, buff self, debuff player. Enemy intent display (icon above enemy showing next action). Multiple enemies per encounter (up to 3). Enemy death animation (fade out with particles).",
+    "Create js/game/boss.js with boss encounter system: Boss class extending Enemy with multiple phases. Phase transitions at HP thresholds (75%, 50%, 25%). Boss-specific mechanics: enrage timer, special board effects (lock gems, add poison gems, shrink grid temporarily). 5 unique bosses: Stone Golem (Earth, locks gems), Sea Serpent (Water, floods columns), Thunder Dragon (Lightning, random strikes), Shadow Lord (Dark, hides gems), Phoenix (Fire, resurrects once). Boss intro animation and defeat celebration.",
+    "Create js/data/enemies.js with complete enemy database: at least 30 regular enemies across 5 dungeon themes (6 per theme). Each entry has: name (Japanese), stats scaled by floor level, element, possible drops, sprite description (for procedural drawing), attack patterns array. Include enemy groups (which enemies appear together)."
+  ],
+  "acceptance_criteria": [
+    "6x6 puzzle grid renders with colored gems that can be swapped via click/tap",
+    "Matches of 3+ are detected and cleared with animation",
+    "Gravity drops gems and new gems spawn from top",
+    "Cascading matches are detected and combo counter increments",
+    "Special gems (bomb, rainbow, cross) are created from 4+/5/L-T matches",
+    "Combat flows: player matches -> damage applied to enemy -> enemy turn -> repeat",
+    "Elemental damage multipliers apply correctly (2x strong, 0.5x weak)",
+    "Enemies display intent icons and attack on their turn",
+    "Boss encounters have phase transitions and special mechanics",
+    "Combat ends with victory (rewards) or defeat (game over) screen"
+  ],
+  "verification": [
+    "Run: find /projects/sandbox/kiro-agent/js/game -name '*.js' -exec node -c {} \\; to verify all game JS files have valid syntax",
+    "Run: node -c /projects/sandbox/kiro-agent/js/data/enemies.js to verify enemy data file syntax",
+    "Run: wc -l /projects/sandbox/kiro-agent/js/game/*.js /projects/sandbox/kiro-agent/js/data/enemies.js to confirm substantial implementation (~2500+ lines total for combat system)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

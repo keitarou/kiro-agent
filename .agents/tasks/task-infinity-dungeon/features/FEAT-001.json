@@ -1,0 +1,42 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Core engine foundation - HTML entry point, CSS styles, game loop, renderer, input system, audio engine, particle system, transitions, and utility modules. This establishes the entire technical foundation that all game systems build upon.",
+  "status": "in_progress",
+  "steps": [
+    "Create index.html with canvas element, UI overlay divs, and script tags loading all JS files in dependency order. Include meta viewport for mobile, touch-action CSS, and Japanese lang attribute.",
+    "Create css/main.css with base styles, canvas sizing, color variables (dark fantasy palette), font definitions (system fonts for Japanese support).",
+    "Create css/ui.css with styles for all UI panels: title screen, HUD, inventory panels, dialog boxes, buttons, health bars, mana bars, XP bars.",
+    "Create css/animations.css with keyframe animations for UI elements: fade-in, slide-up, pulse, shake, glow effects for rare items, combo counter animations.",
+    "Create css/responsive.css with media queries for portrait mobile (primary), landscape mobile, tablet, and desktop. Ensure 6x6 puzzle grid fits on small screens.",
+    "Create js/utils/math.js with utility functions: lerp, clamp, distance, normalize, easeInOut, easeOutBounce, easeOutElastic, randomRange, randomInt, shuffleArray, Vector2 class.",
+    "Create js/utils/random.js with seeded PRNG (mulberry32), weighted random selection, gaussian distribution, dungeon generation helpers (random walk, BSP).",
+    "Create js/utils/storage.js with LocalStorage wrapper: save/load game state with JSON serialization, auto-save timer, migration support for save format changes, error handling for quota exceeded.",
+    "Create js/utils/helpers.js with DOM helpers, formatNumber (Japanese number formatting), deepClone, debounce, throttle, event emitter class, object pool for particles.",
+    "Create js/engine/renderer.js with Canvas 2D rendering system: camera with smooth follow, sprite drawing (from procedural generation), tile rendering, text rendering with outlines, screen shake system, flash effects, draw queue with z-sorting.",
+    "Create js/engine/input.js with unified input handling: touch events (tap, swipe, drag for puzzle), mouse events (click, drag), keyboard shortcuts. Gesture detection for puzzle gem swapping. Prevent default on touch to avoid scroll.",
+    "Create js/engine/audio.js with Web Audio API sound system: procedurally generated sound effects (attack sounds, combo sounds with increasing pitch, pickup chimes, boss music stings, UI clicks), background ambient loops, volume control, mute toggle.",
+    "Create js/engine/particles.js with particle system: emitters for damage numbers, gem explosions (colored per element), level up sparkles, loot drops glow, healing effects. Object pooling for performance. Support for gravity, fade, scale animations.",
+    "Create js/engine/transitions.js with screen transition system: fade to black, slide transitions between dungeon rooms, dissolve effect for combat start, wipe transitions. State machine for managing game screens.",
+    "Create js/main.js as the entry point: initialize all systems, requestAnimationFrame game loop with fixed timestep (60fps), delta time calculation, global Game namespace (window.Game), FPS counter, pause/resume handling, visibility API for tab switching."
+  ],
+  "acceptance_criteria": [
+    "Opening index.html in a browser shows a canvas element with no console errors",
+    "Game loop runs at 60fps with proper delta time handling",
+    "Touch and mouse input events are captured and logged",
+    "Audio context initializes on first user interaction",
+    "Particle system can spawn and animate particles",
+    "Screen transitions work between placeholder screens",
+    "All utility functions are available on the global Game namespace",
+    "LocalStorage save/load works correctly",
+    "Responsive CSS adapts layout for mobile portrait mode"
+  ],
+  "verification": [
+    "Run: find /projects/sandbox/kiro-agent/js -name '*.js' -exec node -c {} \\; to verify all JS files have valid syntax",
+    "Run: find /projects/sandbox/kiro-agent/css -name '*.css' | wc -l to confirm all 4 CSS files exist",
+    "Run: grep -c '<script' /projects/sandbox/kiro-agent/index.html to verify all scripts are loaded",
+    "Run: wc -l /projects/sandbox/kiro-agent/js/engine/*.js /projects/sandbox/kiro-agent/js/utils/*.js /projects/sandbox/kiro-agent/js/main.js to confirm substantial implementation (~2000+ lines total)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

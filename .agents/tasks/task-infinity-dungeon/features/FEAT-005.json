@@ -1,0 +1,39 @@
+{
+  "id": "FEAT-005",
+  "type": "feat",
+  "description": "Integration, polish, and game balance - connect all systems together, ensure the full game loop works end-to-end, add juice/polish effects, balance numbers, and verify the complete game is playable from title screen through multiple dungeon floors.",
+  "status": "pending",
+  "steps": [
+    "Update js/main.js to properly initialize all systems in correct order: Utils -> Engine (Renderer, Input, Audio, Particles, Transitions) -> Data loading -> Systems (Character, Equipment, Skills, Inventory, Progression, Achievements) -> Game (State, Dungeon, Combat, Puzzle, Enemy, Boss, Loot) -> UI (Screens, HUD, Dialogs, Minimap, Tooltips). Wire up the game loop to call update() and render() on active screen. Handle state transitions between screens.",
+    "Wire up the complete game flow in js/game/state.js: Title -> Hub (load save or new game) -> Select character -> Enter dungeon -> Explore rooms -> Combat encounters -> Victory/Defeat -> Return to hub with rewards. Ensure auto-save works at key transition points. Handle 'continue run' if player closes mid-dungeon.",
+    "Add visual polish throughout: screen shake on big hits (js/engine/renderer.js), particle bursts on gem matches (js/engine/particles.js), smooth camera transitions between rooms, gem bounce animation on landing after gravity, pulsing glow on interactive elements, enemy damage flash (white flash on hit), victory confetti particles, defeat screen dramatic fade.",
+    "Add audio polish: unique match sounds per element (fire=crackle, water=splash, earth=thud, lightning=zap, light=chime, dark=whoosh), escalating combo sounds (pitch increases), boss music sting on encounter, victory fanfare, defeat sound, UI click sounds, level up jingle, rare item drop special sound.",
+    "Balance pass on all numbers: ensure floor 1 enemies are easy (3-4 matches to defeat), difficulty scales smoothly, bosses feel challenging but fair, loot rewards feel satisfying, gold economy balanced (hub upgrades affordable after 3-5 runs each), XP curve feels good (level every 2-3 floors early, slower later). Update js/data/enemies.js, js/data/items.js, js/systems/progression.js as needed.",
+    "Add daily challenge system in js/systems/progression.js: generate a seed based on current date, fixed dungeon layout for the day, leaderboard-style scoring (combos, speed, floor reached), bonus gold reward for completion. Show daily challenge button on hub screen.",
+    "Final integration testing: verify title screen -> new game -> character select -> hub -> enter dungeon -> explore -> combat -> win -> loot -> continue -> boss -> clear floor -> return to hub -> upgrade -> enter again cycle works completely. Fix any remaining issues with system interconnection.",
+    "Ensure touch controls work perfectly for the puzzle: gem selection highlight visible, swap gesture feels responsive (< 100ms feedback), invalid swap has clear rejection animation, no accidental swaps from scroll attempts, proper touch target sizes throughout UI."
+  ],
+  "acceptance_criteria": [
+    "Complete game loop works: title -> hub -> dungeon -> combat -> victory/defeat -> hub (with progression saved)",
+    "Puzzle combat is responsive and satisfying (immediate visual/audio feedback on matches)",
+    "Screen shake triggers on large damage events",
+    "Particle effects fire on gem matches, level ups, loot drops",
+    "Audio plays for all key game events (matches, combat, UI interactions)",
+    "Difficulty scales appropriately over 20+ floors",
+    "Meta-progression works: gold saves between runs, upgrades persist, characters unlock",
+    "Daily challenge generates consistent dungeon from date seed",
+    "Auto-save preserves state on page close/refresh",
+    "Game runs smoothly at 60fps on mobile (no heavy DOM manipulation in game loop)",
+    "Total codebase is approximately 10,000 lines",
+    "All text displays in Japanese",
+    "No console errors during normal gameplay"
+  ],
+  "verification": [
+    "Run: find /projects/sandbox/kiro-agent -name '*.js' -exec node -c {} \\; to verify all JS files have valid syntax",
+    "Run: find /projects/sandbox/kiro-agent -name '*.js' -o -name '*.css' -o -name '*.html' | xargs wc -l | tail -1 to verify total line count is approximately 10,000",
+    "Run: node -e \"const fs=require('fs');const html=fs.readFileSync('/projects/sandbox/kiro-agent/index.html','utf8');const scripts=html.match(/<script/g);console.log('Script tags:',scripts.length);\" to verify all scripts are loaded",
+    "Run: grep -r 'console.error\\|throw new Error' /projects/sandbox/kiro-agent/js/ | head -20 to verify error handling exists"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

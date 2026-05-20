@@ -517,6 +517,13 @@ window.Game = window.Game || {};
 
     // Export
     Game.Dungeon = new DungeonExplorer();
+    Game.Dungeon.getCurrentFloor = function() { return this.currentFloor; };
+    Game.Dungeon.moveToRoom = function(roomIndex) { return this.move(roomIndex); };
+    Game.Dungeon.nextFloor = function() {
+        if (!Game.State || !Game.State.run) return null;
+        Game.State.run.floor++;
+        return this.enterFloor(Game.State.run.floor, Game.State.run.seed);
+    };
     Game.DungeonGenerator = DungeonGenerator;
     Game.ROOM_TYPES = ROOM_TYPES;
 

@@ -285,4 +285,28 @@ window.Game = window.Game || {};
 
     Game.Loot = new LootTable();
 
+    // Add shop item generation convenience method
+    Game.Loot.generateShopItems = function(count) {
+        count = count || 3;
+        var items = [];
+        var floor = (Game.State && Game.State.run) ? Game.State.run.floor || 1 : 1;
+        for (var i = 0; i < count; i++) {
+            var rarity = Math.random() < 0.3 ? 'uncommon' : 'common';
+            var item = this._generateItem(rarity, floor, 'shop');
+            if (item) {
+                item.price = item.price || Math.floor((item.rarity === 'uncommon' ? 150 : 80) * (1 + floor * 0.1));
+                items.push(item);
+            } else {
+                items.push({
+                    name: '回復薬',
+                    price: 50 + floor * 10,
+                    type: 'consumable',
+                    rarity: 'common',
+                    stats: { HP: 30 + floor * 5 }
+                });
+            }
+        }
+        return items;
+    };
+
 })();

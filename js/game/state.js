@@ -235,7 +235,7 @@ window.Game = window.Game || {};
      */
     GameState.prototype.hasSaveData = function() {
         if (Game.Utils && Game.Utils.Storage) {
-            return Game.Utils.Storage.has('infinity_dungeon_save');
+            return Game.Utils.Storage.hasSave();
         }
         return false;
     };
@@ -258,7 +258,7 @@ window.Game = window.Game || {};
             run: this.run ? this._serializeRun() : null
         };
 
-        Game.Utils.Storage.save('infinity_dungeon_save', saveData);
+        Game.Utils.Storage.setItem('infinity_dungeon_save', saveData);
     };
 
     /**
@@ -268,7 +268,7 @@ window.Game = window.Game || {};
     GameState.prototype.load = function() {
         if (!Game.Utils || !Game.Utils.Storage) return false;
 
-        var saveData = Game.Utils.Storage.load('infinity_dungeon_save');
+        var saveData = Game.Utils.Storage.getItem('infinity_dungeon_save');
         if (!saveData) return false;
 
         try {
@@ -305,7 +305,7 @@ window.Game = window.Game || {};
      */
     GameState.prototype.deleteSave = function() {
         if (Game.Utils && Game.Utils.Storage) {
-            Game.Utils.Storage.remove('infinity_dungeon_save');
+            Game.Utils.Storage.removeItem('infinity_dungeon_save');
         }
         this.run = null;
         this.persistent.progression = new Game.Systems.Progression();

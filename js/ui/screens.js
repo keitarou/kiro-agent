@@ -100,13 +100,7 @@ TitleScreen.render = function(ctx) {
 };
 
 TitleScreen.handleTap = function(x, y) {
-    if (Game.Engine && Game.Engine.Transitions) {
-        Game.Engine.Transitions.start('fade', 0.5, function() {
-            if (Game.State) Game.State.changeState('HUB');
-        });
-    } else if (Game.State) {
-        Game.State.changeState('HUB');
-    }
+    if (Game.State) Game.State.changeState('HUB');
 };
 
 // ========== HubScreen ==========
@@ -125,12 +119,15 @@ var HubScreen = {
 
 HubScreen.enter = function() {
     this._time = 0;
-    if (Game.Systems && Game.Systems.Progression) {
-        var prog = Game.Systems.Progression;
+    var prog = (Game.State && Game.State.persistent) ? Game.State.persistent.progression : null;
+    if (prog) {
         for (var i = 0; i < this._facilities.length; i++) {
             var f = this._facilities[i];
-            if (prog.getFacilityLevel) f.level = prog.getFacilityLevel(f.id) || 1;
-            if (prog.getUpgradeCost) f.cost = prog.getUpgradeCost(f.id) || f.cost;
+            var info = prog.getUpgradeInfo ? prog.getUpgradeInfo(f.id) : null;
+            if (info) {
+                f.level = info.currentLevel || 0;
+                f.cost = info.nextCost || 0;
+            }
         }
     }
 };
@@ -210,8 +207,10 @@ HubScreen.handleTap = function(x, y) {
         var f = this._facilities[i];
         var fx = screenW * f.x - 50, fy = screenH * f.y - 25;
         if (x >= fx && x <= fx + 100 && y >= fy && y <= fy + 60) {
-            if (Game.Systems && Game.Systems.Progression && Game.Systems.Progression.upgradeFacility) {
-                Game.Systems.Progression.upgradeFacility(f.id);
+            var prog = (Game.State && Game.State.persistent) ? Game.State.persistent.progression : null;
+            if (prog && prog.purchaseUpgrade) {
+                prog.purchaseUpgrade(f.id);
+                this.enter(); // Refresh display
             }
             return;
         }
@@ -468,7 +467,7 @@ var ShopScreen = {
 ShopScreen.enter = function() {
     this._time = 0;
     this._items = [];
-    this._gold = (Game.State && Game.State.run) ? Game.State.run.gold || 0 : 0;
+    this._gold = (Game.State && Game.State.run) ? Game.State.run.goldEarned || 0 : 0;
     // Generate shop items
     if (Game.Loot && Game.Loot.generateShopItems) {
         this._items = Game.Loot.generateShopItems(3);
@@ -532,8 +531,12 @@ ShopScreen.handleTap = function(x, y) {
         if (x >= screenW - 110 && x <= screenW - 30 && y >= iy + itemH - 40 && y <= iy + itemH - 10) {
             if (this._gold >= this._items[i].price) {
                 this._gold -= this._items[i].price;
-                if (Game.Systems && Game.Systems.Inventory && Game.Systems.Inventory.addItem) {
-                    Game.Systems.Inventory.addItem(this._items[i]);
+                var runInv = (Game.State && Game.State.run) ? Game.State.run.inventory : null;
+                if (runInv && runInv.addItem) {
+                    runInv.addItem(this._items[i]);
+                }
+                if (Game.State && Game.State.run) {
+                    Game.State.run.goldEarned -= this._items[i].price;
                 }
             }
             return;

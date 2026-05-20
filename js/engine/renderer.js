@@ -86,6 +86,22 @@ window.Game.Engine = window.Game.Engine || {};
     }
 
     /**
+     * Get canvas width.
+     * @returns {number}
+     */
+    function getWidth() {
+        return width;
+    }
+
+    /**
+     * Get canvas height.
+     * @returns {number}
+     */
+    function getHeight() {
+        return height;
+    }
+
+    /**
      * Get the canvas context.
      * @returns {CanvasRenderingContext2D}
      */
@@ -724,6 +740,8 @@ window.Game.Engine = window.Game.Engine || {};
         init: init,
         resize: resize,
         getSize: getSize,
+        getWidth: getWidth,
+        getHeight: getHeight,
         getContext: getContext,
         update: update,
         // Camera

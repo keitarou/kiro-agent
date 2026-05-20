@@ -1,7 +1,7 @@
 /**
- * @fileoverview Main game entry point.
- * Initializes all systems, runs the game loop with fixed 60fps timestep,
- * handles delta time, FPS counter, pause/resume, and visibility API.
+ * @fileoverview Main game entry point for Infinity Dungeon.
+ * Initializes all systems, manages the game loop, wires up the complete
+ * game flow from title screen through dungeon exploration and combat.
  */
 'use strict';
 
@@ -10,8 +10,8 @@ window.Game = window.Game || {};
 (function() {
     // Game loop constants
     var TARGET_FPS = 60;
-    var FRAME_TIME = 1000 / TARGET_FPS; // ~16.67ms
-    var MAX_DELTA = 0.1; // Max 100ms delta to prevent spiral of death
+    var FRAME_TIME = 1000 / TARGET_FPS;
+    var MAX_DELTA = 0.1;
 
     // Game loop state
     var running = false;
@@ -32,55 +32,705 @@ window.Game = window.Game || {};
     var initialized = false;
     var audioInitialized = false;
 
+    // ========================================
+    // Initialization
+    // ========================================
+
     /**
-     * Initialize all game systems.
+     * Initialize all game systems in correct dependency order.
      */
     function init() {
         if (initialized) return;
 
         console.info('[Game] Initializing Infinity Dungeon...');
 
-        // Get canvas element
         var canvas = document.getElementById('game-canvas');
         if (!canvas) {
             console.error('[Game] Canvas element not found!');
             return;
         }
 
-        // Initialize engine systems
+        // 1. Engine systems
         Game.Engine.Renderer.init(canvas);
         Game.Engine.Input.init(canvas);
+        // Audio requires user gesture - deferred
+        // Particles and Transitions are ready immediately (no init needed)
 
-        // Register placeholder screens
-        registerDefaultScreens();
+        // 2. Game State initialization (loads save data, creates progression)
+        Game.State.init();
 
-        // Set up first user interaction handler for audio
+        // 3. Register screens with Transitions system
+        registerScreens();
+
+        // 4. Wire up input to active screen
+        wireInput();
+
+        // 5. Set up audio init on first gesture
         setupAudioInit(canvas);
 
-        // Handle tab visibility changes
+        // 6. Handle tab visibility for pause/save
         setupVisibilityHandling();
 
-        // Mark as initialized
+        // 7. Set initial screen
+        Game.Engine.Transitions.switchTo('title');
+
         initialized = true;
         console.info('[Game] All systems initialized');
-
-        // Start on title screen
-        Game.Engine.Transitions.switchTo('title');
 
         // Start game loop
         start();
     }
 
+    // ========================================
+    // Screen Registration
+    // ========================================
+
     /**
-     * Set up audio initialization on first user gesture.
-     * @param {HTMLCanvasElement} canvas
+     * Register all game screens with the Transitions engine.
+     * Each screen delegates to Game.UI.Screens objects.
      */
+    function registerScreens() {
+        var Transitions = Game.Engine.Transitions;
+        var Renderer = Game.Engine.Renderer;
+        var Screens = Game.UI.Screens;
+
+        // Title Screen
+        Transitions.registerScreen('title', {
+            enter: function() {
+                Screens.switchTo('TITLE');
+            },
+            update: function(dt) {
+                Screens.update(dt);
+            },
+            render: function() {
+                var ctx = Renderer.getContext();
+                var size = Renderer.getSize();
+                Renderer.clear('#0a0a1a');
+                Screens.render(ctx);
+            },
+            exit: function() {}
+        });
+
+        // Hub Screen
+        Transitions.registerScreen('hub', {
+            enter: function() {
+                Screens.switchTo('HUB');
+                if (Game.Engine.Audio.isReady()) {
+                    Game.Engine.Audio.startAmbient('town');
+                }
+            },
+            update: function(dt) {
+                Screens.update(dt);
+            },
+            render: function() {
+                var ctx = Renderer.getContext();
+                Renderer.clear('#0f1020');
+                Screens.render(ctx);
+            },
+            exit: function() {
+                Game.Engine.Audio.stopAmbient();
+            }
+        });
+
+        // Dungeon Explore Screen
+        Transitions.registerScreen('dungeon', {
+            enter: function() {
+                Screens.switchTo('DUNGEON_EXPLORE');
+                Game.UI.HUD.show('dungeon');
+                updateDungeonHUD();
+                if (Game.Engine.Audio.isReady()) {
+                    Game.Engine.Audio.startAmbient('dungeon');
+                }
+            },
+            update: function(dt) {
+                Screens.update(dt);
+                Game.UI.HUD.update(dt);
+            },
+            render: function() {
+                var ctx = Renderer.getContext();
+                Renderer.clear('#0a0a1a');
+                Screens.render(ctx);
+                Game.UI.HUD.render(ctx);
+                Game.Engine.Particles.render(false);
+            },
+            exit: function() {
+                Game.UI.HUD.hide();
+                Game.Engine.Audio.stopAmbient();
+            }
+        });
+
+        // Combat Screen
+        Transitions.registerScreen('combat', {
+            enter: function() {
+                Screens.switchTo('COMBAT');
+                Game.UI.HUD.show('combat');
+                initCombatEncounter();
+                if (Game.Engine.Audio.isReady()) {
+                    Game.Engine.Audio.startAmbient('dungeon');
+                }
+            },
+            update: function(dt) {
+                Screens.update(dt);
+                Game.UI.HUD.update(dt);
+                Game.Engine.Particles.update(dt);
+                updateCombatLogic(dt);
+            },
+            render: function() {
+                var ctx = Renderer.getContext();
+                Renderer.clear('#0a0a1a');
+                Screens.render(ctx);
+                renderPuzzleOverlay(ctx);
+                Game.UI.HUD.render(ctx);
+                Game.Engine.Particles.render(false);
+            },
+            exit: function() {
+                Game.UI.HUD.hide();
+                Game.Engine.Audio.stopAmbient();
+            }
+        });
+
+        // Shop Screen
+        Transitions.registerScreen('shop', {
+            enter: function() {
+                Screens.switchTo('SHOP');
+            },
+            update: function(dt) {
+                Screens.update(dt);
+            },
+            render: function() {
+                var ctx = Renderer.getContext();
+                Renderer.clear('#0f1020');
+                Screens.render(ctx);
+            },
+            exit: function() {}
+        });
+
+        // Rest Screen
+        Transitions.registerScreen('rest', {
+            enter: function() {
+                Screens.switchTo('REST');
+            },
+            update: function(dt) {
+                Screens.update(dt);
+            },
+            render: function() {
+                var ctx = Renderer.getContext();
+                Renderer.clear('#0a0a12');
+                Screens.render(ctx);
+                Game.Engine.Particles.render(false);
+            },
+            exit: function() {}
+        });
+
+        // Game Over Screen
+        Transitions.registerScreen('gameover', {
+            enter: function() {
+                Screens.switchTo('GAME_OVER');
+                if (Game.State.run) {
+                    Game.State.endRun(false);
+                }
+            },
+            update: function(dt) {
+                Screens.update(dt);
+            },
+            render: function() {
+                var ctx = Renderer.getContext();
+                Renderer.clear('#0a0008');
+                Screens.render(ctx);
+            },
+            exit: function() {}
+        });
+
+        // Victory Screen
+        Transitions.registerScreen('victory', {
+            enter: function() {
+                Screens.switchTo('VICTORY');
+                if (Game.Engine.Audio.isReady()) {
+                    Game.Engine.Audio.playLevelUp();
+                }
+            },
+            update: function(dt) {
+                Screens.update(dt);
+                Game.Engine.Particles.update(dt);
+            },
+            render: function() {
+                var ctx = Renderer.getContext();
+                Renderer.clear('#0a0a20');
+                Screens.render(ctx);
+                Game.Engine.Particles.render(false);
+            },
+            exit: function() {}
+        });
+    }
+
+    // ========================================
+    // Input Wiring
+    // ========================================
+
+    /**
+     * Wire input system to dispatch taps/swipes to the active screen.
+     */
+    function wireInput() {
+        Game.Engine.Input.setCallbacks({
+            onTap: function(x, y) {
+                if (Game.Engine.Audio.isReady()) {
+                    Game.Engine.Audio.playUIClick();
+                }
+                // Delegate tap to active screen
+                if (Game.UI.Screens._current && Game.UI.Screens._current.handleTap) {
+                    Game.UI.Screens._current.handleTap(x, y);
+                }
+                // Also check HUD tap
+                var hudResult = Game.UI.HUD.handleTap(x, y);
+                if (hudResult) {
+                    handleHUDAction(hudResult);
+                }
+            },
+            onSwipe: function(direction, distance, origin) {
+                // Handle puzzle swipes during combat
+                var currentScreen = Game.Engine.Transitions.getCurrentScreen();
+                if (currentScreen === 'combat' && Game.Puzzle) {
+                    Game.Puzzle.handleSwipe(direction, origin.x, origin.y);
+                }
+            },
+            onDragStart: function(x, y) {
+                var currentScreen = Game.Engine.Transitions.getCurrentScreen();
+                if (currentScreen === 'combat' && Game.Puzzle) {
+                    Game.Puzzle.handleTap(x, y);
+                }
+            }
+        });
+    }
+
+    /**
+     * Handle HUD action results (skill use, minimap toggle, etc).
+     */
+    function handleHUDAction(result) {
+        if (result === 'minimap_toggle') {
+            // Toggle minimap visibility
+            return;
+        }
+        if (result && result.action === 'skill') {
+            // Use skill in combat
+            return;
+        }
+    }
+
+    // ========================================
+    // State Change Handler (bridge for screens)
+    // ========================================
+
+    /**
+     * Change game state - bridge method called by screens.
+     * Maps game states to transition screen names.
+     * @param {string} newState - Target state name (from Game.STATES)
+     * @param {object} [data] - Optional data to pass
+     */
+    function changeState(newState, data) {
+        var screenMap = {
+            'TITLE': 'title',
+            'HUB': 'hub',
+            'DUNGEON_EXPLORE': 'dungeon',
+            'COMBAT': 'combat',
+            'SHOP': 'shop',
+            'REST': 'rest',
+            'GAME_OVER': 'gameover',
+            'VICTORY': 'victory'
+        };
+
+        var targetScreen = screenMap[newState];
+        if (!targetScreen) {
+            console.warn('[Game] Unknown state:', newState);
+            return;
+        }
+
+        // Handle special transitions
+        if (newState === 'DUNGEON_EXPLORE' && !Game.Dungeon.currentFloor) {
+            // Starting a new dungeon run
+            startNewRun(data);
+        }
+
+        // Perform transition
+        Game.Engine.Transitions.transitionTo(targetScreen, 'fade', 0.4, data);
+
+        // Update internal state tracking
+        if (Game.State) {
+            Game.State.currentState = newState;
+        }
+
+        // Auto-save on major transitions
+        if (newState === 'HUB' || newState === 'DUNGEON_EXPLORE') {
+            Game.State.save();
+        }
+    }
+
+    // Attach changeState to Game.State for screens to call
+    Game.State.changeState = changeState;
+
+    // ========================================
+    // Game Flow Logic
+    // ========================================
+
+    /**
+     * Start a new dungeon run.
+     * @param {object} [data] - Optional data (class, seed for daily)
+     */
+    function startNewRun(data) {
+        var selectedClass = 'warrior';
+        var seed = null;
+
+        // Get selected class from hub screen
+        if (Game.UI.Screens.HubScreen && Game.UI.Screens.HubScreen._selectedClass) {
+            selectedClass = Game.UI.Screens.HubScreen._selectedClass;
+        }
+        if (data && data.classId) selectedClass = data.classId;
+        if (data && data.seed) seed = data.seed;
+
+        // Create run via state machine
+        Game.State.startRun(selectedClass, seed);
+
+        // Generate first floor
+        if (Game.Dungeon && Game.State.run) {
+            Game.Dungeon.enterFloor(Game.State.run.floor, Game.State.run.seed);
+        }
+    }
+
+    /**
+     * Initialize a combat encounter based on current room.
+     */
+    function initCombatEncounter() {
+        if (!Game.State.run || !Game.State.run.character) return;
+
+        var character = Game.State.run.character;
+        var room = Game.Dungeon.getCurrentRoom();
+        var isBoss = room && room.type === 'boss';
+
+        // Get enemy for this room
+        var enemyData = null;
+        if (room && room.enemyId && Game.Data && Game.Data.Enemies) {
+            enemyData = Game.Data.Enemies.getEnemyById(room.enemyId);
+        }
+        if (!enemyData) {
+            // Generate random enemy based on floor
+            var floor = Game.State.run.floor || 1;
+            if (Game.Enemy && Game.Enemy.createEncounter) {
+                var encounter = Game.Enemy.createEncounter(floor, isBoss);
+                enemyData = encounter && encounter.length > 0 ? encounter[0] : null;
+            }
+            if (!enemyData) {
+                enemyData = {
+                    name: isBoss ? 'ボス' : '敵',
+                    hp: 50 + floor * 15,
+                    baseHP: 50 + floor * 15,
+                    atk: 5 + floor * 2,
+                    baseATK: 5 + floor * 2,
+                    def: 2 + floor,
+                    baseDEF: 2 + floor,
+                    element: 'fire',
+                    patterns: [{ type: 'basic_attack', weight: 1 }],
+                    drops: [],
+                    isBoss: isBoss
+                };
+            }
+        }
+
+        // Prepare player data for combat
+        var playerData = {
+            hp: character.currentHP || character.hp || 100,
+            maxHp: character.maxHP || character.getMaxHP ? character.getMaxHP() : 100,
+            mp: character.currentMP || character.mp || 50,
+            maxMp: character.maxMP || character.getMaxMP ? character.getMaxMP() : 50,
+            atk: character.getATK ? character.getATK() : (character.baseStats ? character.baseStats.ATK : 10),
+            def: character.getDEF ? character.getDEF() : (character.baseStats ? character.baseStats.DEF : 5),
+            element: character.element || 'fire',
+            critRate: 0.05
+        };
+
+        // Start combat
+        Game.Combat.startCombat(playerData, [enemyData], { isBoss: isBoss });
+
+        // Set callbacks
+        Game.Combat.setOnVictory(function(rewards) {
+            onCombatVictory(rewards, isBoss);
+        });
+        Game.Combat.setOnDefeat(function() {
+            onCombatDefeat();
+        });
+
+        // Initialize puzzle grid
+        if (Game.Puzzle && Game.Puzzle.init) {
+            var renderer = Game.Engine.Renderer;
+            var size = renderer.getSize();
+            Game.Puzzle.init(size.width, size.height);
+        }
+
+        // Wire puzzle matches to combat damage
+        if (Game.Puzzle) {
+            Game.Puzzle.setOnMatch(function(matchData) {
+                onPuzzleMatch(matchData);
+            });
+            Game.Puzzle.setOnComboEnd(function(totalMatches, comboCount) {
+                onComboEnd(totalMatches, comboCount);
+            });
+        }
+
+        // Update HUD with combat data
+        updateCombatHUD();
+
+        // Play boss sting if boss fight
+        if (isBoss && Game.Engine.Audio.isReady()) {
+            Game.Engine.Audio.playBossSting();
+        }
+
+        // Reset no-damage tracking
+        if (Game.State.run) {
+            Game.State.run.noDamageThisCombat = true;
+        }
+    }
+
+    /**
+     * Update combat logic each frame.
+     */
+    function updateCombatLogic(dt) {
+        if (!Game.Combat) return;
+
+        var combatState = Game.Combat.getState();
+        if (!combatState) return;
+
+        // Update puzzle animation
+        if (Game.Puzzle) {
+            Game.Puzzle.update(dt);
+        }
+
+        // Update combat state machine
+        Game.Combat.update(dt);
+
+        // Refresh HUD
+        updateCombatHUD();
+    }
+
+    /**
+     * Render puzzle overlay during combat.
+     */
+    function renderPuzzleOverlay(ctx) {
+        if (!Game.Puzzle) return;
+        Game.Puzzle.render(ctx);
+    }
+
+    /**
+     * Handle puzzle match result - deal damage to enemy.
+     */
+    function onPuzzleMatch(matchData) {
+        if (!Game.Combat || !Game.State.run) return;
+
+        var character = Game.State.run.character;
+        var atk = character && character.getATK ? character.getATK() : 10;
+        var matchCount = matchData.count || 3;
+        var element = matchData.element || 'fire';
+
+        // Calculate damage: base ATK * match multiplier
+        var damage = Math.floor(atk * (1 + (matchCount - 3) * 0.5));
+
+        // Elemental bonus
+        var enemies = Game.Combat.getEnemies();
+        if (enemies && enemies.length > 0) {
+            var enemy = enemies[0];
+            var modifier = Game.Combat.getElementalModifier(element, enemy.element);
+            damage = Math.floor(damage * modifier);
+
+            // Show effectiveness
+            if (modifier > 1) {
+                Game.UI.HUD.showEffectiveness('super');
+            } else if (modifier < 1) {
+                Game.UI.HUD.showEffectiveness('resist');
+            }
+
+            // Screen shake on big hits
+            var hpPercent = enemy.maxHp > 0 ? damage / enemy.maxHp : 0;
+            if (hpPercent > 0.25) {
+                Game.Engine.Renderer.startShake(6, 0.3);
+            }
+        }
+
+        // Visual and audio feedback
+        var gemColors = {
+            fire: '#ff4444', water: '#4444ff', earth: '#44aa44',
+            lightning: '#ffff44', light: '#ffffff', dark: '#aa44aa'
+        };
+        var color = gemColors[element] || '#ffffff';
+
+        // Particle burst
+        var size = Game.Engine.Renderer.getSize();
+        Game.Engine.Particles.emitGemExplosion(
+            size.width / 2, size.height * 0.5,
+            color, matchCount * 2
+        );
+
+        // Audio
+        if (Game.Engine.Audio.isReady()) {
+            Game.Engine.Audio.playGemMatch(matchCount);
+        }
+
+        // Damage number
+        if (enemies && enemies.length > 0) {
+            Game.UI.HUD.addDamageNumber(damage, size.width / 2, size.height * 0.2, {
+                element: element
+            });
+        }
+
+        // Update combo in HUD
+        var comboCount = Game.Puzzle.getComboCount ? Game.Puzzle.getComboCount() : 0;
+        if (comboCount > 0) {
+            Game.UI.HUD.setCombo(comboCount);
+            if (Game.Engine.Audio.isReady()) {
+                Game.Engine.Audio.playCombo(comboCount);
+            }
+        }
+
+        // Track highest combo
+        if (Game.State.run && comboCount > Game.State.run.highestCombo) {
+            Game.State.run.highestCombo = comboCount;
+        }
+    }
+
+    /**
+     * Handle end of combo chain - trigger enemy turn.
+     */
+    function onComboEnd(totalMatches, comboCount) {
+        // Enemy turn would be triggered after player finishes matching
+        // Combat system handles turn flow internally
+        Game.UI.HUD.resetCombo();
+    }
+
+    /**
+     * Handle combat victory.
+     */
+    function onCombatVictory(rewards, isBoss) {
+        if (!Game.State.run) return;
+
+        // Update run stats
+        Game.State.run.killCount++;
+        if (isBoss) Game.State.run.bossKillCount++;
+
+        // Award gold and XP
+        if (rewards) {
+            Game.State.run.goldEarned += (rewards.gold || 0);
+            Game.State.run.itemsFound += (rewards.items ? rewards.items.length : 0);
+        }
+
+        // Clear current room
+        if (Game.Dungeon) {
+            Game.Dungeon.clearCurrentRoom();
+        }
+
+        // Audio feedback
+        if (Game.Engine.Audio.isReady()) {
+            Game.Engine.Audio.playLevelUp();
+        }
+
+        // Particles
+        var size = Game.Engine.Renderer.getSize();
+        Game.Engine.Particles.emitSparkles(size.width / 2, size.height * 0.3, 20, '#ffd700');
+
+        // Screen shake for boss kill
+        if (isBoss) {
+            Game.Engine.Renderer.startShake(10, 0.5);
+            Game.Engine.Renderer.startFlash('#ffffff', 0.3, 0.6);
+        }
+
+        // Transition: boss -> victory screen, regular -> back to dungeon
+        if (isBoss) {
+            setTimeout(function() {
+                changeState('VICTORY');
+            }, 1000);
+        } else {
+            setTimeout(function() {
+                changeState('DUNGEON_EXPLORE');
+            }, 800);
+        }
+
+        // Auto-save after combat victory
+        Game.State.save();
+    }
+
+    /**
+     * Handle combat defeat.
+     */
+    function onCombatDefeat() {
+        // Screen shake and flash
+        Game.Engine.Renderer.startShake(8, 0.6);
+        Game.Engine.Renderer.startFlash('#ff0000', 0.4, 0.5);
+
+        setTimeout(function() {
+            changeState('GAME_OVER');
+        }, 1200);
+    }
+
+    // ========================================
+    // HUD Updates
+    // ========================================
+
+    function updateDungeonHUD() {
+        if (!Game.State.run) return;
+        var character = Game.State.run.character;
+        if (character) {
+            Game.UI.HUD.setPlayerData({
+                level: character.level || 1,
+                className: character.className || '',
+                currentHP: character.currentHP || character.hp || 100,
+                maxHP: character.maxHP || (character.getMaxHP ? character.getMaxHP() : 100),
+                currentMP: character.currentMP || character.mp || 50,
+                maxMP: character.maxMP || (character.getMaxMP ? character.getMaxMP() : 50),
+                xp: character.xp || 0,
+                xpToNext: character.xpToNext || 100
+            });
+        }
+        Game.UI.HUD.setFloorInfo(Game.State.run.floor || 1, Game.State.run.goldEarned || 0);
+
+        var progress = Game.Dungeon.getProgress ? Game.Dungeon.getProgress() : { visited: 0, total: 0 };
+        var room = Game.Dungeon.getCurrentRoom ? Game.Dungeon.getCurrentRoom() : null;
+        var roomName = room ? (room.name || room.type || '') : '';
+        Game.UI.HUD.setRoomInfo(roomName, progress.visited, progress.total);
+    }
+
+    function updateCombatHUD() {
+        if (!Game.State.run) return;
+        var character = Game.State.run.character;
+        if (character) {
+            Game.UI.HUD.setPlayerData({
+                level: character.level || 1,
+                className: character.className || '',
+                currentHP: character.currentHP || character.hp || 100,
+                maxHP: character.maxHP || (character.getMaxHP ? character.getMaxHP() : 100),
+                currentMP: character.currentMP || character.mp || 50,
+                maxMP: character.maxMP || (character.getMaxMP ? character.getMaxMP() : 50),
+                xp: character.xp || 0,
+                xpToNext: character.xpToNext || 100
+            });
+        }
+
+        var enemies = Game.Combat.getEnemies ? Game.Combat.getEnemies() : [];
+        if (enemies.length > 0) {
+            var e = enemies[0];
+            Game.UI.HUD.setEnemyData({
+                name: e.name || '敵',
+                currentHP: e.hp || 0,
+                maxHP: e.maxHp || 1,
+                element: e.element,
+                intent: e.intent
+            });
+        }
+    }
+
+    // ========================================
+    // Audio Init (requires user gesture)
+    // ========================================
+
     function setupAudioInit(canvas) {
         var initAudio = function() {
             if (!audioInitialized) {
                 audioInitialized = Game.Engine.Audio.init();
                 if (audioInitialized) {
-                    // Load saved audio settings
                     var savedSettings = Game.Utils.Storage.loadSettings();
                     if (savedSettings && savedSettings.audio) {
                         Game.Engine.Audio.applySettings(savedSettings.audio);
@@ -89,19 +739,23 @@ window.Game = window.Game || {};
             }
         };
 
-        // Listen for first interaction
         canvas.addEventListener('touchstart', initAudio, { once: true });
         canvas.addEventListener('mousedown', initAudio, { once: true });
         document.addEventListener('keydown', initAudio, { once: true });
     }
 
-    /**
-     * Set up page visibility handling for pause/resume.
-     */
+    // ========================================
+    // Visibility and Auto-Save
+    // ========================================
+
     function setupVisibilityHandling() {
         document.addEventListener('visibilitychange', function() {
             if (document.hidden) {
                 pause();
+                // Auto-save on tab hide
+                if (Game.State && initialized) {
+                    Game.State.save();
+                }
             } else {
                 resume();
                 if (Game.Engine.Audio) {
@@ -110,7 +764,6 @@ window.Game = window.Game || {};
             }
         });
 
-        // Handle window blur/focus
         window.addEventListener('blur', function() {
             pause();
         });
@@ -120,88 +773,10 @@ window.Game = window.Game || {};
         });
     }
 
-    /**
-     * Register default/placeholder screens.
-     */
-    function registerDefaultScreens() {
-        var Transitions = Game.Engine.Transitions;
-        var Renderer = Game.Engine.Renderer;
-
-        // Title screen placeholder
-        Transitions.registerScreen('title', {
-            enter: function() {
-                console.info('[Screen] Title screen');
-            },
-            update: function(dt) {
-                // Title screen logic
-            },
-            render: function() {
-                var size = Renderer.getSize();
-                Renderer.clear('#0a0a1a');
-                Renderer.drawGradientBg('#0a0a1a', '#1a0a2e');
-                Renderer.drawText('Infinity Dungeon', size.width / 2, size.height * 0.35, {
-                    color: '#ffffff',
-                    font: 'bold 32px sans-serif',
-                    outline: '#4a0080',
-                    outlineWidth: 3
-                });
-                Renderer.drawText('- 無限ダンジョン -', size.width / 2, size.height * 0.43, {
-                    color: '#ccaaff',
-                    font: '18px sans-serif'
-                });
-                Renderer.drawText('タップして開始', size.width / 2, size.height * 0.65, {
-                    color: '#aaaaaa',
-                    font: '16px sans-serif'
-                });
-            },
-            exit: function() {}
-        });
-
-        // Loading/transition placeholder
-        Transitions.registerScreen('loading', {
-            enter: function() {
-                console.info('[Screen] Loading');
-            },
-            update: function(dt) {},
-            render: function() {
-                var size = Renderer.getSize();
-                Renderer.clear('#0a0a1a');
-                Renderer.drawText('読み込み中...', size.width / 2, size.height / 2, {
-                    color: '#ffffff',
-                    font: '20px sans-serif'
-                });
-            },
-            exit: function() {}
-        });
-
-        // Game placeholder
-        Transitions.registerScreen('game', {
-            enter: function() {
-                console.info('[Screen] Game');
-            },
-            update: function(dt) {
-                Game.Engine.Particles.update(dt);
-            },
-            render: function() {
-                var size = Renderer.getSize();
-                Renderer.clear('#0a0a1a');
-                Renderer.drawText('ゲーム画面', size.width / 2, size.height / 2, {
-                    color: '#ffffff',
-                    font: '24px sans-serif'
-                });
-                Game.Engine.Particles.render(false);
-            },
-            exit: function() {}
-        });
-    }
-
     // ========================================
     // Game Loop
     // ========================================
 
-    /**
-     * Start the game loop.
-     */
     function start() {
         if (running) return;
         running = true;
@@ -213,9 +788,6 @@ window.Game = window.Game || {};
         console.info('[Game] Game loop started');
     }
 
-    /**
-     * Stop the game loop.
-     */
     function stop() {
         running = false;
         if (rafId) {
@@ -225,52 +797,34 @@ window.Game = window.Game || {};
         console.info('[Game] Game loop stopped');
     }
 
-    /**
-     * Pause the game.
-     */
     function pause() {
         if (!running || paused) return;
         paused = true;
-        console.info('[Game] Paused');
     }
 
-    /**
-     * Resume the game.
-     */
     function resume() {
         if (!running || !paused) return;
         paused = false;
         lastTime = performance.now();
         accumulator = 0;
-        console.info('[Game] Resumed');
     }
 
-    /**
-     * Check if game is paused.
-     * @returns {boolean}
-     */
     function isPaused() {
         return paused;
     }
 
-    /**
-     * Main game loop with fixed timestep.
-     * @param {number} timestamp - High-resolution timestamp from rAF
-     */
     function loop(timestamp) {
         if (!running) return;
         rafId = requestAnimationFrame(loop);
 
-        // Calculate delta time
         var deltaMs = timestamp - lastTime;
         lastTime = timestamp;
 
-        // Cap delta to prevent spiral of death
         if (deltaMs > MAX_DELTA * 1000) {
             deltaMs = MAX_DELTA * 1000;
         }
 
-        // Update FPS counter
+        // FPS counter
         fps.frames++;
         if (timestamp - fps.lastUpdate >= 1000) {
             fps.current = fps.frames;
@@ -278,52 +832,32 @@ window.Game = window.Game || {};
             fps.lastUpdate = timestamp;
         }
 
-        // Skip update if paused
         if (paused) {
             renderFrame();
             return;
         }
 
-        // Fixed timestep update
         var dt = deltaMs / 1000;
         updateFrame(dt);
         renderFrame();
 
-        // Update input state at end of frame
         Game.Engine.Input.update();
     }
 
-    /**
-     * Update all game systems.
-     * @param {number} dt - Delta time in seconds
-     */
     function updateFrame(dt) {
-        // Update renderer effects (camera, shake, flash)
         Game.Engine.Renderer.update(dt);
-
-        // Update transitions and current screen
         Game.Engine.Transitions.update(dt);
     }
 
-    /**
-     * Render the current frame.
-     */
     function renderFrame() {
-        // Render transitions (which renders the current screen)
         Game.Engine.Transitions.render();
-
-        // Render flash overlay
         Game.Engine.Renderer.renderFlash();
 
-        // Render FPS counter
         if (fps.showCounter) {
             renderFPS();
         }
     }
 
-    /**
-     * Render FPS counter.
-     */
     function renderFPS() {
         var Renderer = Game.Engine.Renderer;
         Renderer.drawText('FPS: ' + fps.current, 50, 20, {
@@ -340,25 +874,17 @@ window.Game = window.Game || {};
         });
     }
 
-    /**
-     * Toggle FPS counter display.
-     * @returns {boolean} New state
-     */
     function toggleFPS() {
         fps.showCounter = !fps.showCounter;
         return fps.showCounter;
     }
 
-    /**
-     * Get current FPS.
-     * @returns {number}
-     */
     function getFPS() {
         return fps.current;
     }
 
     // ========================================
-    // Public API on Game namespace
+    // Public API
     // ========================================
 
     Game.init = init;
@@ -369,16 +895,16 @@ window.Game = window.Game || {};
     Game.isPaused = isPaused;
     Game.toggleFPS = toggleFPS;
     Game.getFPS = getFPS;
+    Game.changeState = changeState;
     Game.isInitialized = function() { return initialized; };
 
     // ========================================
-    // Auto-initialize when DOM is ready
+    // Auto-initialize
     // ========================================
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
-        // DOM already loaded
         init();
     }
 })();

@@ -2,7 +2,7 @@
   "id": "FEAT-005",
   "type": "feat",
   "description": "Integration, polish, and game balance - connect all systems together, ensure the full game loop works end-to-end, add juice/polish effects, balance numbers, and verify the complete game is playable from title screen through multiple dungeon floors.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Update js/main.js to properly initialize all systems in correct order: Utils -> Engine (Renderer, Input, Audio, Particles, Transitions) -> Data loading -> Systems (Character, Equipment, Skills, Inventory, Progression, Achievements) -> Game (State, Dungeon, Combat, Puzzle, Enemy, Boss, Loot) -> UI (Screens, HUD, Dialogs, Minimap, Tooltips). Wire up the game loop to call update() and render() on active screen. Handle state transitions between screens.",
     "Wire up the complete game flow in js/game/state.js: Title -> Hub (load save or new game) -> Select character -> Enter dungeon -> Explore rooms -> Combat encounters -> Victory/Defeat -> Return to hub with rewards. Ensure auto-save works at key transition points. Handle 'continue run' if player closes mid-dungeon.",

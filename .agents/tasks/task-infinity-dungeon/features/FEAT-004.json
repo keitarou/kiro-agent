@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "feat",
   "description": "Complete UI system - all game screens, HUD, dialogs, minimap, tooltips. This creates the full user interface layer that ties all game systems together into a playable experience with Japanese language throughout.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create js/ui/screens.js with all game screens: TitleScreen (game logo drawn on canvas, 'タップして開始' prompt, pulsing animation), HubScreen (town with upgrade shops as buttons, character select, dungeon enter button), DungeonScreen (room-based exploration view with mini-map), CombatScreen (enemy display top, puzzle grid bottom, HUD overlay), ShopScreen (item grid with prices, buy/sell buttons), RestScreen (heal confirmation, current HP display), GameOverScreen (stats summary, gold earned, 'もう一度' retry button), VictoryScreen (floor cleared celebration, loot summary). Each screen has enter/exit animations using the transition system.",
     "Create js/ui/hud.js with heads-up display: Top bar: floor number, gold count, mini-map toggle button. Character info: HP bar (green->yellow->red), MP bar (blue), XP bar (purple), level display. Combat HUD: combo counter (large animated number), damage numbers (float up and fade), enemy HP bars above enemies, turn indicator, element effectiveness indicator (shows 'effective!'/'resist' in Japanese). Dungeon HUD: room name, exploration progress.",

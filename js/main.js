@@ -290,7 +290,7 @@ window.Game = window.Game || {};
                 // Handle puzzle swipes during combat
                 var currentScreen = Game.Engine.Transitions.getCurrentScreen();
                 if (currentScreen === 'combat' && Game.Puzzle) {
-                    Game.Puzzle.handleSwipe(direction, origin.x, origin.y);
+                    Game.Puzzle.handleSwipe(direction, distance, origin);
                 }
             },
             onDragStart: function(x, y) {
@@ -458,21 +458,9 @@ window.Game = window.Game || {};
         });
 
         // Initialize puzzle grid
-        if (Game.Puzzle && Game.Puzzle.init) {
-            var renderer = Game.Engine.Renderer;
-            var size = renderer.getSize();
-            Game.Puzzle.init(size.width, size.height);
-        }
-
-        // Wire puzzle matches to combat damage
-        if (Game.Puzzle) {
-            Game.Puzzle.setOnMatch(function(matchData) {
-                onPuzzleMatch(matchData);
-            });
-            Game.Puzzle.setOnComboEnd(function(totalMatches, comboCount) {
-                onComboEnd(totalMatches, comboCount);
-            });
-        }
+        // NOTE: combat.js's startCombat() already calls Game.Puzzle.init() with
+        // proper centering and sets up match/comboEnd callbacks with correct
+        // signatures. Do not re-initialize or overwrite those callbacks here.
 
         // Update HUD with combat data
         updateCombatHUD();

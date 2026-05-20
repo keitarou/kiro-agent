@@ -593,7 +593,7 @@ window.Game.Puzzle = window.Game.Puzzle || {};
                 swapping.gemA.x = bCol * CELL_SIZE + (aCol - bCol) * CELL_SIZE * eased;
                 swapping.gemA.y = bRow * CELL_SIZE + (aRow - bRow) * CELL_SIZE * eased;
                 swapping.gemB.x = aCol * CELL_SIZE + (bCol - aCol) * CELL_SIZE * eased;
-                swapping.gemB.y = aRow * CELL_SIZE + (bRow - bRow) * CELL_SIZE * eased;
+                swapping.gemB.y = aRow * CELL_SIZE + (bRow - aRow) * CELL_SIZE * eased;
             }
 
             if (swapping.progress >= 1) {

@@ -2,7 +2,7 @@
   "id": "FEAT-005",
   "type": "feat",
   "description": "Integration, polish, and game balance - connect all systems together, ensure the full game loop works end-to-end, add juice/polish effects, balance numbers, and verify the complete game is playable from title screen through multiple dungeon floors.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Update js/main.js to properly initialize all systems in correct order: Utils -> Engine (Renderer, Input, Audio, Particles, Transitions) -> Data loading -> Systems (Character, Equipment, Skills, Inventory, Progression, Achievements) -> Game (State, Dungeon, Combat, Puzzle, Enemy, Boss, Loot) -> UI (Screens, HUD, Dialogs, Minimap, Tooltips). Wire up the game loop to call update() and render() on active screen. Handle state transitions between screens.",
     "Wire up the complete game flow in js/game/state.js: Title -> Hub (load save or new game) -> Select character -> Enter dungeon -> Explore rooms -> Combat encounters -> Victory/Defeat -> Return to hub with rewards. Ensure auto-save works at key transition points. Handle 'continue run' if player closes mid-dungeon.",
@@ -35,5 +35,5 @@
     "Run: grep -r 'console.error\\|throw new Error' /projects/sandbox/kiro-agent/js/ | head -20 to verify error handling exists"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Fixed multiple integration issues: (1) screens called Game.State.changeState which did not exist - added bridge method in main.js that maps state names to transition screen names, (2) Storage API mismatch - state.js used save/load/remove but Storage exports setItem/getItem/removeItem, (3) Renderer missing getWidth/getHeight used by HUD - added convenience methods, (4) DungeonExplorer missing getCurrentFloor/moveToRoom/nextFloor called by screens - added bridge methods, (5) LootTable missing generateShopItems called by ShopScreen - added method, (6) HubScreen called Progression static methods but Progression is a constructor with instance on Game.State.persistent - fixed to use instance, (7) TitleScreen called non-existent Transitions.start - simplified to use changeState directly."
 }

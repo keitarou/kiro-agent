@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Match-3 puzzle combat system - the core gameplay loop. Implements the 6x6 gem grid, gem swapping with touch/mouse, match detection (3+, L-shapes, T-shapes), cascade/chain combos, elemental damage calculation, enemy AI, and the combat flow (player match -> damage -> enemy turn -> repeat).",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create js/game/puzzle.js with the 6x6 match-3 grid system: Grid class with gem types (Fire=red, Water=blue, Earth=green, Lightning=yellow, Light=white, Dark=purple). Gem swapping with animation (smooth slide to new position). Match detection algorithm that finds all horizontal and vertical matches of 3+. Also detect L-shapes and T-shapes for special gems. Gravity system to drop gems after matches are removed. New gem spawning from top. Cascade detection (new matches formed after gravity). Combo counter that tracks chain length. Input integration: tap first gem to select (highlight), tap adjacent gem to swap, invalid swap bounces back. Touch drag also supported for swaps.",
     "Create js/game/combat.js with the combat state machine: CombatManager class. States: PLAYER_TURN (puzzle active), RESOLVING (matches animating), ENEMY_TURN (enemy attacks), VICTORY, DEFEAT. Damage calculation: base damage per gem matched * combo multiplier (1.5x per chain) * elemental advantage (2x strong, 0.5x weak). Element wheel: Fire>Earth>Lightning>Water>Fire, Light<>Dark. Special matches: 4-match creates a bomb gem (explodes 3x3 area), 5-match creates a rainbow gem (clears all of one color), L/T-match creates a cross gem (clears row+column). Player HP and MP bars. MP gained from matches, spent on skills. Combat rewards: XP, gold, item drops.",
@@ -28,5 +28,5 @@
     "Run: wc -l /projects/sandbox/kiro-agent/js/game/*.js /projects/sandbox/kiro-agent/js/data/enemies.js to confirm substantial implementation (~2500+ lines total for combat system)"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 5 files created and pass node -c syntax validation. Total 3916 lines across puzzle.js (1053), combat.js (829), enemy.js (438), boss.js (777), enemies.js (819). Script tags added to index.html for all 5 new files loaded in correct dependency order (data first, then game logic). Pattern follows same IIFE/namespace approach as engine files (window.Game.Puzzle, Game.Combat, Game.Enemy, Game.Boss, Game.Data.Enemies)."
 }

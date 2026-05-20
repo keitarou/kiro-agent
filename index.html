@@ -113,12 +113,27 @@
 
     <!-- Game Data (depends on nothing specific) -->
     <script src="js/data/enemies.js"></script>
+    <script src="js/data/items.js"></script>
+    <script src="js/data/skills-data.js"></script>
+    <script src="js/data/dungeons.js"></script>
+    <script src="js/data/achievements-data.js"></script>
 
-    <!-- Game Logic (depends on engine) -->
+    <!-- Systems (depends on data) -->
+    <script src="js/systems/character.js"></script>
+    <script src="js/systems/equipment.js"></script>
+    <script src="js/systems/skills.js"></script>
+    <script src="js/systems/inventory.js"></script>
+    <script src="js/systems/progression.js"></script>
+    <script src="js/systems/achievements.js"></script>
+
+    <!-- Game Logic (depends on engine and systems) -->
     <script src="js/game/puzzle.js"></script>
     <script src="js/game/enemy.js"></script>
     <script src="js/game/boss.js"></script>
     <script src="js/game/combat.js"></script>
+    <script src="js/game/loot.js"></script>
+    <script src="js/game/dungeon.js"></script>
+    <script src="js/game/state.js"></script>
 
     <!-- Main entry point (depends on everything above) -->
     <script src="js/main.js"></script>

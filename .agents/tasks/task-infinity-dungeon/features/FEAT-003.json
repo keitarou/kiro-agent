@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Dungeon exploration, procedural generation, character/equipment/skill systems, and all game data. This feature creates the dungeon crawler layer that wraps around the puzzle combat, plus the RPG progression systems.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create js/game/dungeon.js with procedural dungeon generation: DungeonGenerator class using BSP (Binary Space Partitioning) algorithm. Each floor is a grid of rooms connected by corridors. Room types: Monster (combat encounter), Treasure (free loot), Trap (take damage or disarm puzzle), Shop (buy items with gold), Rest (heal partial HP), Stairs (proceed to next floor). Floor difficulty scales with depth. Dungeon themes change every 5 floors: Floors 1-5 Cave, 6-10 Forest, 11-15 Castle, 16-20 Volcano, 21+ Abyss. Mini-map data generation. Player movement between rooms (tap adjacent room to move). Room reveal on enter (fog of war).",
     "Create js/game/state.js with game state management: GameState class as central state store. States: TITLE, HUB, DUNGEON_EXPLORE, COMBAT, SHOP, REST, INVENTORY, GAME_OVER, VICTORY. State transitions with proper enter/exit hooks. Run state (current floor, rooms explored, items found). Persistent state (gold, unlocks, achievements). Auto-save on state transitions.",
